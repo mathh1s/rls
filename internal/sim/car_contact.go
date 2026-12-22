@@ -4,9 +4,10 @@ const (
 	// Keeps the wheels down between ticks, when they hover a hair above the surface.
 	groundMargin     = 0.05
 	liftOffSpeed     = 2.0
+	rearingPush      = 0.5
 	wheelsDownLean   = 0.7
 	roofDownLean     = -0.5
-	settleTurnFactor = 12.0
+	settleTurnFactor = 10.0
 	// Faster than this and the landing nose bounces the car above liftOffSpeed again.
 	settleTurnSpeed = 4.5
 )
@@ -38,27 +39,36 @@ func (c *Car) collideWithArena() {
 	c.Ground = wheels.Normalized()
 	if c.Grounded() {
 		c.AirJumpUsed = false
+		c.JumpTicksLeft = 0
 	}
 	if c.Grounded() || hull != (Vec{}) {
 		c.FlipTicksLeft = 0
 	}
-	if !c.Grounded() && hull != (Vec{}) {
-		c.settle(hull.Normalized())
-	}
+	c.Contact = wheels.Add(hull).Normalized()
 }
 
-// settle gets a car that landed on its roof or bumper back onto its wheels.
-func (c *Car) settle(normal Vec) {
-	onCeiling := normal.Y < -0.3
-	if onCeiling {
-		return
-	}
-	if normal.Dot(c.Up()) < roofDownLean {
+func (c *Car) touching() bool { return c.Contact != Vec{} }
+
+func (c *Car) canPushOff() bool {
+	onCeiling := c.Contact.Y < -0.3 && !c.Grounded()
+	return c.touching() && !onCeiling
+}
+
+func (c *Car) steering(move Vec) bool { return move.Len() > 0.3 }
+
+// rearing lifts the nose off the surface when the stick points away from it.
+func (c *Car) rearing(move Vec) bool { return move.Dot(c.Ground) > rearingPush }
+
+// recover rolls a car off its roof, and tips it onto its wheels while nobody steers it.
+func (c *Car) recover(move Vec) {
+	if c.Contact.Dot(c.Up()) < roofDownLean {
 		c.Facing = -c.Facing
 		return
 	}
-	turn := -c.Forward().Dot(normal) * c.Facing * settleTurnFactor
-	c.Spin = min(max(turn, -settleTurnSpeed), settleTurnSpeed)
+	if !c.steering(move) {
+		turn := -c.Forward().Dot(c.Contact) * c.Facing * settleTurnFactor
+		c.Spin = min(max(turn, -settleTurnSpeed), settleTurnSpeed)
+	}
 }
 
 func (c Car) velocityAt(arm Vec) Vec {

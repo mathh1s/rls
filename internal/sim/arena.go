@@ -5,10 +5,10 @@ import "math"
 // Metres, with the origin on the floor at midfield and Y up.
 const (
 	HalfWidth    = 28.0
-	Height       = 20.0
+	Height       = 22.0
 	CornerRadius = 5.0
 	GoalBottom   = CornerRadius
-	GoalTop      = 12.0
+	GoalTop      = 13.0
 	GoalDepth    = 4.0
 )
 

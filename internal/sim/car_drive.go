@@ -3,14 +3,16 @@ package sim
 import "math"
 
 const (
-	driveMaxSpeed     = 16.0
-	driveAcceleration = 26.0
-	driveBrake        = 45.0
-	driveCoast        = 8.0
-	turnAroundSpeed   = 1.0
+	driveMaxSpeed   = 14.0
+	driveLaunch     = 30.0 // acceleration from a standstill, fading towards top speed
+	driveNearTop    = 6.0
+	driveBrake      = 48.0
+	driveCoast      = 7.0
+	driveOverspeed  = 3.0
+	turnAroundSpeed = 1.0
 
-	// Too weak to hold a slow car on the ceiling, so it drops off below about 4 m/s.
-	stickForce         = 10.0
+	// Too weak to hold a slow car on the ceiling, so it drops off below about 3 m/s.
+	stickForce         = 9.0
 	stickForcePerSpeed = 1.2
 )
 
@@ -34,11 +36,18 @@ func (c *Car) drive(move Vec) {
 	case throttle == 0:
 		next = approach(speed, 0, driveCoast*tick)
 	case speed < driveMaxSpeed*throttle:
-		next = approach(speed, driveMaxSpeed*throttle, driveAcceleration*tick)
+		next = approach(speed, driveMaxSpeed*throttle, driveAcceleration(speed)*tick)
+	default:
+		next = approach(speed, driveMaxSpeed*throttle, driveOverspeed*tick)
 	}
 
 	stick := (stickForce + stickForcePerSpeed*math.Abs(next)) * tick
 	c.Velocity = c.Velocity.Add(tangent.Scale(next - speed)).Sub(c.Ground.Scale(stick))
+}
+
+func driveAcceleration(speed float64) float64 {
+	share := min(max(speed/driveMaxSpeed, 0), 1)
+	return driveLaunch + (driveNearTop-driveLaunch)*share
 }
 
 func (c Car) throttle(move, tangent Vec) float64 {

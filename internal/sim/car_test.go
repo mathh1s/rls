@@ -34,7 +34,7 @@ func TestCarSurvivesRandomDriving(t *testing.T) {
 	for run := range 200 {
 		car := NewCar(Vec{random.Float64()*40 - 20, 2 + random.Float64()*15}, Left)
 		car.Angle = random.Float64() * 2 * math.Pi
-		for step := range 30 * TickRate / 20 {
+		for step := range 30 * physicsRate / 20 {
 			input := randomInput(random)
 			for range 20 {
 				car.Step(input)
@@ -43,7 +43,7 @@ func TestCarSurvivesRandomDriving(t *testing.T) {
 				}
 			}
 		}
-		for range 5 * TickRate {
+		for range 5 * physicsRate {
 			car.Step(Input{})
 		}
 		if !car.Grounded() {
@@ -54,7 +54,7 @@ func TestCarSurvivesRandomDriving(t *testing.T) {
 
 func TestHoldingTowardsWallClimbsIt(t *testing.T) {
 	car := NewCar(Vec{0, CarRadius}, Left)
-	for range 4 * TickRate {
+	for range 4 * physicsRate {
 		car.Step(Input{Move: Vec{1, 0}})
 		if car.Position.Y > GoalBottom && car.Velocity.Y > 5 {
 			return
@@ -67,7 +67,7 @@ func TestHoldingJumpJumpsOnce(t *testing.T) {
 	car := NewCar(Vec{0, CarRadius}, Left)
 	car.Step(Input{})
 	jumps, wasGrounded := 0, car.Grounded()
-	for range 5 * TickRate {
+	for range 5 * physicsRate {
 		car.Step(Input{Jump: true})
 		if wasGrounded && !car.Grounded() {
 			jumps++
@@ -83,7 +83,7 @@ func TestNoseFollowsStickInAir(t *testing.T) {
 	for _, angle := range []float64{0.5, 2, -2, 3} {
 		car := NewCar(Vec{0, 10}, Left)
 		car.Velocity.Y = 8
-		for range TickRate {
+		for range physicsRate {
 			car.Step(Input{Move: direction(angle)})
 		}
 		if off := math.Abs(math.Remainder(car.Angle-angle, 2*math.Pi)); off > 0.1 {
@@ -95,7 +95,7 @@ func TestNoseFollowsStickInAir(t *testing.T) {
 func TestOnlyOneAirJumpPerFlight(t *testing.T) {
 	car := NewCar(Vec{0, 10}, Left)
 	flips := 0
-	for step := range TickRate / 2 {
+	for step := range physicsRate / 2 {
 		before := car.FlipTicksLeft
 		car.Step(Input{Move: Vec{1, 0}, Jump: step%2 == 0})
 		if car.FlipTicksLeft > before {
@@ -104,5 +104,26 @@ func TestOnlyOneAirJumpPerFlight(t *testing.T) {
 	}
 	if flips != 1 {
 		t.Fatalf("flipped %d times in one flight", flips)
+	}
+}
+
+func TestRoofRollsOverEvenWhileSteering(t *testing.T) {
+	car := NewCar(Vec{0, CarRadius}, Left)
+	car.Facing = -1
+	for range physicsRate {
+		car.Step(Input{Move: Vec{1, 0}})
+	}
+	if car.Up().Y < 0.9 || !car.Grounded() {
+		t.Fatalf("still on its roof: %+v", car)
+	}
+}
+
+func TestStickLiftsNoseOnTheGround(t *testing.T) {
+	car := NewCar(Vec{0, CarRadius}, Left)
+	for range physicsRate {
+		car.Step(Input{Move: Vec{0, 1}})
+	}
+	if car.Forward().Y < 0.9 {
+		t.Fatalf("nose stayed down: %+v", car)
 	}
 }

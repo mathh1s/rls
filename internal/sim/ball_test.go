@@ -6,6 +6,8 @@ import (
 	"testing"
 )
 
+const physicsRate = TickRate * substeps
+
 func energy(b Ball) float64 {
 	surfaceSpin := b.Spin * BallRadius
 	return Gravity*b.Position.Y + b.Velocity.Dot(b.Velocity)/2 + surfaceSpin*surfaceSpin/5
@@ -29,7 +31,7 @@ func TestBallStaysInArenaWithoutGainingEnergy(t *testing.T) {
 			Velocity: Vec{math.Cos(angle), math.Sin(angle)}.Scale(BallMaxSpeed),
 			Spin:     random.Float64()*60 - 30,
 		}
-		for step := range 20 * TickRate {
+		for step := range 20 * physicsRate {
 			before := energy(ball)
 			ball.Step()
 			if !inBounds(ball.Position) {
@@ -45,7 +47,7 @@ func TestBallStaysInArenaWithoutGainingEnergy(t *testing.T) {
 
 func TestSlidingBallStartsRollingForward(t *testing.T) {
 	ball := Ball{Position: Vec{0, BallRadius}, Velocity: Vec{10, 0}}
-	for range 2 * TickRate {
+	for range 2 * physicsRate {
 		ball.Step()
 	}
 	if ball.Velocity.X <= 0 || math.Abs(ball.Velocity.X+ball.Spin*BallRadius) > 0.05 {
@@ -63,7 +65,7 @@ func TestGoalNeedsWholeBallOverLine(t *testing.T) {
 
 		shot := Ball{Position: Vec{sign * 15, 8}, Velocity: Vec{sign * 40, 0}}
 		scored := false
-		for range TickRate {
+		for range physicsRate {
 			shot.Step()
 			if got, ok := GoalEntered(shot); ok {
 				scored = true

@@ -5,18 +5,20 @@ import "math"
 
 const (
 	TickRate = 60
-	tick     = 1.0 / TickRate
+	// Contacts are solved more often than inputs are read, for cleaner touches.
+	substeps = 2
+	tick     = 1.0 / (TickRate * substeps)
 
 	Gravity = 14.0
 
 	BallRadius = 1.5
-	// Must stay below BallRadius*TickRate, or the ball can tunnel through walls.
-	BallMaxSpeed = 30.0
+	// Must stay below BallRadius/tick, or the ball can tunnel through walls.
+	BallMaxSpeed = 36.0
 
-	ballBounce      = 0.7
-	ballFriction    = 0.35
-	ballDrag        = 0.12
-	ballSettleSpeed = 0.8
+	ballBounce      = 0.44
+	ballFriction    = 0.25
+	ballDrag        = 0.08
+	ballSettleSpeed = 1.6
 )
 
 type Ball struct {
