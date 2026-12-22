@@ -1,0 +1,6 @@
+services:
+  wedgeball:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${WEDGEBALL_PORT:?set WEDGEBALL_PORT in .env}:8080"

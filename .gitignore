@@ -2,3 +2,4 @@ node_modules/
 dist/
 client/public/sim.wasm
 client/public/wasm_exec.js
+.env
