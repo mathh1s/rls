@@ -30,11 +30,14 @@ type surface interface {
 
 type segment struct{ from, to Vec }
 
-func (s segment) touch(center Vec, radius float64) (contact, bool) {
+func (s segment) nearest(p Vec) Vec {
 	along := s.to.Sub(s.from)
-	t := center.Sub(s.from).Dot(along) / along.Dot(along)
-	nearest := s.from.Add(along.Scale(min(max(t, 0), 1)))
-	offset := center.Sub(nearest)
+	t := p.Sub(s.from).Dot(along) / along.Dot(along)
+	return s.from.Add(along.Scale(min(max(t, 0), 1)))
+}
+
+func (s segment) touch(center Vec, radius float64) (contact, bool) {
+	offset := center.Sub(s.nearest(center))
 	distance := offset.Len()
 	if distance >= radius || distance == 0 {
 		return contact{}, false

@@ -1,6 +1,8 @@
 // Package sim is the match physics shared by the server and the browser.
 package sim
 
+import "math"
+
 const (
 	TickRate = 60
 	tick     = 1.0 / TickRate
@@ -20,6 +22,7 @@ const (
 type Ball struct {
 	Position Vec
 	Velocity Vec
+	Angle    float64
 	Spin     float64 // rad/s, counterclockwise
 }
 
@@ -30,7 +33,11 @@ func (b *Ball) Step() {
 		b.Velocity = b.Velocity.Scale(BallMaxSpeed / speed)
 	}
 	b.Position = b.Position.Add(b.Velocity.Scale(tick))
+	b.Angle = math.Remainder(b.Angle+b.Spin*tick, 2*math.Pi)
+	b.collideWithArena()
+}
 
+func (b *Ball) collideWithArena() {
 	for _, s := range arena {
 		if c, ok := s.touch(b.Position, BallRadius); ok {
 			b.bounce(c)
