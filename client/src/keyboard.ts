@@ -13,6 +13,7 @@ const held = new Set<string>()
 const gameKeys = new Set([...Object.values(leftPlayer), ...Object.values(rightPlayer)])
 
 addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement) return
   if (gameKeys.has(event.code)) event.preventDefault()
   held.add(event.code)
 })

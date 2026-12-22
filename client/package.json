@@ -5,7 +5,8 @@
   "scripts": {
     "sim": "GOOS=js GOARCH=wasm go build -ldflags='-s -w' -o public/sim.wasm ../cmd/wasm && install -m 644 \"$(go env GOROOT)/lib/wasm/wasm_exec.js\" public/wasm_exec.js",
     "dev": "npm run sim && vite",
-    "build": "npm run sim && tsc && vite build"
+    "bundle": "tsc && vite build",
+    "build": "npm run sim && npm run bundle"
   },
   "devDependencies": {
     "@types/three": "^0.188.0",

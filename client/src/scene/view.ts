@@ -9,10 +9,9 @@ import { Particles } from './particles'
 import { createPort } from './port'
 
 const maxPixelRatio = 2
-const player = 0
 const laneSpacing = 1.7
 
-export function createView(element: HTMLCanvasElement, sim: Sim, models: Models, carCount: number) {
+export function createView(element: HTMLCanvasElement, sim: Sim, models: Models) {
   const renderer = new THREE.WebGLRenderer({ canvas: element, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
@@ -30,11 +29,15 @@ export function createView(element: HTMLCanvasElement, sim: Sim, models: Models,
   const effects = new Effects(particles)
   scene.add(models.ball, particles.object)
 
-  const cars = Array.from({ length: carCount }, (_, i) => {
-    const car = new CarView(models.car, teams[i < carCount / 2 ? 0 : 1].color, ((carCount - 1) / 2 - i) * laneSpacing, sim)
-    scene.add(car.object)
-    return car
-  })
+  let cars: CarView[] = []
+  function seatCars(count: number) {
+    for (const car of cars) scene.remove(car.object)
+    cars = Array.from({ length: count }, (_, i) => {
+      const lane = ((count - 1) / 2 - i) * laneSpacing
+      return new CarView(models.car, teams[i < count / 2 ? 0 : 1].color, lane, sim)
+    })
+    for (const car of cars) scene.add(car.object)
+  }
 
   const follow = new FollowCamera(sim)
 
@@ -49,7 +52,8 @@ export function createView(element: HTMLCanvasElement, sim: Sim, models: Models,
   addEventListener('resize', fitWindow)
   fitWindow()
 
-  return (state: Snapshot, seconds: number) => {
+  function draw(state: Snapshot, player: number, seconds: number) {
+    if (cars.length !== state.cars.length) seatCars(state.cars.length)
     state.cars.forEach((car, i) => cars[i].update(car, seconds))
     models.ball.position.set(state.ball.x, state.ball.y, 0)
     models.ball.rotation.z = state.ball.angle
@@ -58,6 +62,7 @@ export function createView(element: HTMLCanvasElement, sim: Sim, models: Models,
     follow.update(state, player, effects.shake, seconds)
     renderer.render(scene, follow.camera)
   }
+  return { draw }
 }
 
 function createReflections(renderer: THREE.WebGLRenderer, picture: THREE.Texture): THREE.Texture {

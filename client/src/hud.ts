@@ -21,7 +21,7 @@ export function createHud(sim: Sim) {
       case Phase.Celebrating: return 'Goal!'
       case Phase.Finished: {
         const winner = teams[state.leftScore > state.rightScore ? 0 : 1].name
-        return `${winner} wins. Tap or press R`
+        return `${winner} wins`
       }
     }
   }
@@ -36,14 +36,15 @@ export function createHud(sim: Sim) {
     resets = flipResets
   }
 
-  return (state: Snapshot) => {
+  return (state: Snapshot, player: number) => {
+    const own = state.cars[player]
     const seconds = Math.ceil(state.ticksLeft / sim.tickRate)
     write(left, String(state.leftScore))
     write(right, String(state.rightScore))
     write(clock, state.overtime ? 'Overtime' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
     write(message, messageFor(state))
-    showFlipReset(state.cars[0])
-    jump.classList.toggle('used', !state.cars[0].airJump)
-    boost.style.setProperty('--level', `${Math.round((state.cars[0].boost / sim.boostFull) * 100)}%`)
+    showFlipReset(own)
+    jump.classList.toggle('used', !own.airJump)
+    boost.style.setProperty('--level', `${Math.round((own.boost / sim.boostFull) * 100)}%`)
   }
 }

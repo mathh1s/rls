@@ -17,6 +17,18 @@
       #right { background: #2fe0a0; }
       #message { position: fixed; inset: 26% 0 auto; text-align: center; font-size: min(9vw, 76px); font-weight: 800; text-shadow: 0 4px 22px #16233a; pointer-events: none; }
       #loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 700; background: #20304a; }
+      #menu { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; gap: 12px; width: min(360px, 88vw); margin: auto; }
+      #menu::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #16233ab8; }
+      #menu[hidden] { display: none; }
+      h1 { margin: 0; font-size: 54px; font-weight: 800; text-align: center; letter-spacing: -1px; }
+      #notice { min-height: 22px; margin: 0; text-align: center; }
+      button, input { min-height: 52px; border: 0; border-radius: 16px; font: 700 18px ui-rounded, system-ui, sans-serif; color: #16233a; background: #fff; }
+      button { cursor: pointer; }
+      #practice { background: #ff9a3d; }
+      .pair, #join { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      input { min-width: 0; padding: 0 16px; text-transform: uppercase; user-select: text; -webkit-user-select: text; }
+      .corner { position: fixed; top: 16px; left: 16px; display: flex; align-items: center; gap: 12px; font-weight: 700; }
+      .corner button { min-height: 44px; padding: 0 18px; color: #fff; background: #16233acc; }
       .stick, .jump { display: none; }
       @media (pointer: coarse) { .stick { display: block; } .jump { display: grid; } }
       .stick { position: fixed; bottom: 28px; left: 28px; width: 170px; height: 170px; border-radius: 44px; background: #16233a80; }
@@ -34,6 +46,15 @@
     <canvas id="game"></canvas>
     <div class="score"><b id="left">0</b><span id="clock"></span><b id="right">0</b></div>
     <div id="message"></div>
+    <div id="menu" hidden>
+      <h1>Wedgeball</h1>
+      <p id="notice"></p>
+      <button id="practice">Practice against the bot</button>
+      <div class="pair"><button id="quick1">Online 1v1</button><button id="quick2">Online 2v2</button></div>
+      <button id="host">Open a private 1v1</button>
+      <form id="join"><input id="code" placeholder="Room code" maxlength="5" autocapitalize="characters" autocomplete="off" aria-label="Room code" /><button>Join</button></form>
+    </div>
+    <div class="corner"><button id="leave">Menu</button><span id="room"></span></div>
     <div id="loading">Loading the port</div>
     <div class="stick" id="stick"><i></i></div>
     <div class="buttons"><b id="boost">Boost</b><b class="jump" id="jump">Jump</b></div>

@@ -7,7 +7,7 @@ const mixAngle = (from: number, to: number, t: number) =>
 // Screens rarely refresh at exactly the tick rate, so frames land between ticks.
 export function interpolate(from: Snapshot, to: Snapshot, t: number): Snapshot {
   const kickoffReset = from.phase !== to.phase
-  if (kickoffReset) return to
+  if (kickoffReset || from.cars.length !== to.cars.length) return to
   return {
     ...to,
     ball: {

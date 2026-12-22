@@ -14,7 +14,7 @@ export class Effects {
 
   update(state: Snapshot, seconds: number) {
     this.shake *= Math.exp(-9 * seconds)
-    if (this.last && seconds > 0) {
+    if (this.last?.cars.length === state.cars.length && seconds > 0) {
       this.showHits(state, this.last, seconds)
       this.showFlipResets(state, this.last)
       if (state.phase === Phase.Celebrating && this.last.phase === Phase.Playing) this.celebrate(state)

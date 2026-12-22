@@ -6,6 +6,7 @@ package main
 import (
 	"syscall/js"
 
+	"github.com/mathh1s/rls/internal/netplay"
 	"github.com/mathh1s/rls/internal/sim"
 )
 
@@ -25,6 +26,7 @@ func main() {
 		"carSpineLength": sim.CarSpineLength,
 		"boostFull":      sim.BoostFull,
 		"newMatch":       js.FuncOf(newMatch),
+		"newOnlineMatch": js.FuncOf(newOnlineMatch),
 	}))
 	select {}
 }
@@ -40,6 +42,27 @@ func newMatch(_ js.Value, args []js.Value) any {
 	}
 }
 
+func newOnlineMatch(js.Value, []js.Value) any {
+	client := &netplay.Client{}
+	return map[string]any{
+		"receive": js.FuncOf(func(_ js.Value, args []js.Value) any {
+			message := make([]byte, args[0].Length())
+			js.CopyBytesToGo(message, args[0])
+			return client.Receive(message) == nil
+		}),
+		"ready": js.FuncOf(func(js.Value, []js.Value) any { return client.Ready() }),
+		"seat":  js.FuncOf(func(js.Value, []js.Value) any { return client.Seat }),
+		"code":  js.FuncOf(func(js.Value, []js.Value) any { return client.Code }),
+		"step": js.FuncOf(func(_ js.Value, args []js.Value) any {
+			message := client.Step(readInput(args[0]))
+			bytes := js.Global().Get("Uint8Array").New(len(message))
+			js.CopyBytesToJS(bytes, message)
+			return bytes
+		}),
+		"snapshot": js.FuncOf(func(js.Value, []js.Value) any { return snapshot(client.View()) }),
+	}
+}
+
 // A null input hands that car to the bot.
 func readInputs(values js.Value, match *sim.Match) []sim.Input {
 	inputs := make([]sim.Input, len(match.Cars))
@@ -49,13 +72,17 @@ func readInputs(values js.Value, match *sim.Match) []sim.Input {
 			inputs[i] = match.BotInput(i)
 			continue
 		}
-		inputs[i] = sim.Input{
-			Move:  sim.Vec{X: v.Get("x").Float(), Y: v.Get("y").Float()},
-			Jump:  v.Get("jump").Bool(),
-			Boost: v.Get("boost").Bool(),
-		}
+		inputs[i] = readInput(v)
 	}
 	return inputs
+}
+
+func readInput(v js.Value) sim.Input {
+	return sim.Input{
+		Move:  sim.Vec{X: v.Get("x").Float(), Y: v.Get("y").Float()},
+		Jump:  v.Get("jump").Bool(),
+		Boost: v.Get("boost").Bool(),
+	}
 }
 
 func snapshot(m *sim.Match) map[string]any {

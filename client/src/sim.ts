@@ -18,6 +18,15 @@ export interface Snapshot {
 // A car without input is driven by the bot.
 export interface Match { step(inputs: (Input | null)[]): void; snapshot(): Snapshot }
 
+export interface OnlineMatch {
+  receive(message: Uint8Array): boolean
+  ready(): boolean
+  seat(): number
+  code(): string
+  step(input: Input): Uint8Array<ArrayBuffer>
+  snapshot(): Snapshot
+}
+
 export interface Sim {
   tickRate: number
   arena: {
@@ -29,6 +38,7 @@ export interface Sim {
   carSpineLength: number
   boostFull: number
   newMatch(carsPerSide: number): Match
+  newOnlineMatch(): OnlineMatch
 }
 
 declare global {

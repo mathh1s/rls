@@ -1,50 +1,68 @@
+import { online, practice, type Game } from './game'
 import { createHud } from './hud'
 import { interpolate } from './interpolate'
-import { leftPlayer, readKeys, readRightPlayer } from './keyboard'
+import { createMenu } from './menu'
 import { loadModels } from './scene/models'
 import { createView } from './scene/view'
-import { loadSim, Phase } from './sim'
-import { readTouch } from './touch'
+import { loadSim, Phase, type Snapshot } from './sim'
 
-const carsPerSide = 1
 const longestCatchUp = 250
 
 const [sim, models] = await Promise.all([loadSim(), loadModels()])
-document.querySelector('#loading')!.remove()
-const draw = createView(document.querySelector<HTMLCanvasElement>('#game')!, sim, models, 2 * carsPerSide)
+const view = createView(document.querySelector<HTMLCanvasElement>('#game')!, sim, models)
 const updateHud = createHud(sim)
 const tickLength = 1000 / sim.tickRate
 
-let match = sim.newMatch(carsPerSide)
-let previous = match.snapshot()
-let current = previous
+let game: Game = practice(sim)
+let previous: Snapshot | undefined
+let current: Snapshot | undefined
 let last = performance.now()
 let owed = 0
 
-function restart() {
-  match = sim.newMatch(carsPerSide)
-  previous = current = match.snapshot()
+function play(next: Game) {
+  game.leave()
+  game = next
+  previous = current = undefined
 }
 
+const menu = createMenu({
+  practice: () => play(practice(sim)),
+  online: (query) => play(online(sim, query, {
+    joined: menuRoom,
+    lost(reason) {
+      play(practice(sim))
+      menu.show(reason)
+    },
+  })),
+  leave: () => play(practice(sim)),
+})
+
+function menuRoom(code: string) { menu.showRoom(code) }
+
+function restart() {
+  if (current?.phase === Phase.Finished) game.restart?.()
+}
 addEventListener('keydown', (event) => {
   if (event.code === 'KeyR') restart()
 })
-addEventListener('pointerdown', () => {
-  if (current.phase === Phase.Finished) restart()
-})
+addEventListener('pointerdown', restart)
 
 function frame(now: number) {
   const elapsed = Math.min(now - last, longestCatchUp)
   last = now
   owed += elapsed
   while (owed >= tickLength) {
-    match.step([readTouch() ?? readKeys(leftPlayer), readRightPlayer()])
+    game.step()
     previous = current
-    current = match.snapshot()
+    current = game.snapshot()
     owed -= tickLength
   }
-  draw(interpolate(previous, current, owed / tickLength), elapsed / 1000)
-  updateHud(current)
+  if (current) {
+    view.draw(interpolate(previous ?? current, current, owed / tickLength), game.player, elapsed / 1000)
+    updateHud(current, game.player)
+  }
   requestAnimationFrame(frame)
 }
+document.querySelector('#loading')!.remove()
+menu.show()
 requestAnimationFrame(frame)
