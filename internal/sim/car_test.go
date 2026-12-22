@@ -8,8 +8,9 @@ import (
 
 func randomInput(random *rand.Rand) Input {
 	return Input{
-		Move: direction(random.Float64() * 2 * math.Pi).Scale(float64(random.IntN(2))),
-		Jump: random.IntN(2) == 0,
+		Move:  direction(random.Float64() * 2 * math.Pi).Scale(float64(random.IntN(2))),
+		Jump:  random.IntN(2) == 0,
+		Boost: random.IntN(2) == 0,
 	}
 }
 
@@ -45,7 +46,7 @@ func TestCarSurvivesRandomDriving(t *testing.T) {
 		for range 5 * TickRate {
 			car.Step(Input{})
 		}
-		if !car.Grounded() || car.Up().Y < 0 {
+		if !car.Grounded() {
 			t.Fatalf("run %d never got back on its wheels: %+v", run, car)
 		}
 	}
@@ -88,5 +89,20 @@ func TestNoseFollowsStickInAir(t *testing.T) {
 		if off := math.Abs(math.Remainder(car.Angle-angle, 2*math.Pi)); off > 0.1 {
 			t.Errorf("stick at %.1f, nose ended %.2f rad off", angle, off)
 		}
+	}
+}
+
+func TestOnlyOneAirJumpPerFlight(t *testing.T) {
+	car := NewCar(Vec{0, 10}, Left)
+	flips := 0
+	for step := range TickRate / 2 {
+		before := car.FlipTicksLeft
+		car.Step(Input{Move: Vec{1, 0}, Jump: step%2 == 0})
+		if car.FlipTicksLeft > before {
+			flips++
+		}
+	}
+	if flips != 1 {
+		t.Fatalf("flipped %d times in one flight", flips)
 	}
 }

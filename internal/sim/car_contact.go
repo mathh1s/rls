@@ -36,6 +36,12 @@ func (c *Car) collideWithArena() {
 	}
 
 	c.Ground = wheels.Normalized()
+	if c.Grounded() {
+		c.AirJumpUsed = false
+	}
+	if c.Grounded() || hull != (Vec{}) {
+		c.FlipTicksLeft = 0
+	}
 	if !c.Grounded() && hull != (Vec{}) {
 		c.settle(hull.Normalized())
 	}
