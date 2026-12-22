@@ -21,6 +21,8 @@ const (
 type Match struct {
 	Ball Ball
 	Cars []Car // the left team first, then the right team
+	// What each car was last told to do, the best guess for what it does next.
+	Inputs []Input
 
 	Phase      Phase
 	PhaseTicks int // ticks left in a kickoff or celebration
@@ -31,7 +33,7 @@ type Match struct {
 }
 
 func NewMatch(carsPerSide int) *Match {
-	m := &Match{Cars: make([]Car, 2*carsPerSide), TicksLeft: matchTicks}
+	m := &Match{Cars: make([]Car, 2*carsPerSide), Inputs: make([]Input, 2*carsPerSide), TicksLeft: matchTicks}
 	m.startKickoff()
 	return m
 }
@@ -51,6 +53,7 @@ func (m *Match) startKickoff() {
 }
 
 func (m *Match) Step(inputs []Input) {
+	copy(m.Inputs, inputs)
 	switch m.Phase {
 	case Kickoff:
 		if m.PhaseTicks--; m.PhaseTicks == 0 {
