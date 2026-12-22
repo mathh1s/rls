@@ -42,4 +42,13 @@ func (c *Car) flip() {
 	}
 }
 
+// resetFlip gives the air jump back when all wheels land on the ball mid flight.
+func (c *Car) resetFlip(towardsBall Vec) {
+	onWheels := towardsBall.Dot(c.Up()) < -wheelsDownLean
+	if c.AirJumpUsed && onWheels && !c.touching() {
+		c.AirJumpUsed = false
+		c.FlipResets++
+	}
+}
+
 func (c *Car) flipping() bool { return c.FlipTicksLeft > 0 }

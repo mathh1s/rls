@@ -64,6 +64,7 @@ func snapshot(m *sim.Match) map[string]any {
 		cars[i] = map[string]any{
 			"x": car.Position.X, "y": car.Position.Y, "angle": car.Angle,
 			"facing": car.Facing, "boost": car.Boost, "boosting": car.Boosting,
+			"airJump": !car.AirJumpUsed, "flipResets": car.FlipResets,
 		}
 	}
 	return map[string]any{

@@ -46,3 +46,24 @@ func TestHitSendsBallAwayFromCar(t *testing.T) {
 		}
 	}
 }
+
+func TestOnlyWheelsOnTheBallResetTheFlip(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		facing float64
+		reset  bool
+	}{{"wheels", 1, true}, {"roof", -1, false}} {
+		car := NewCar(Vec{0, 12}, Left)
+		car.Facing = test.facing
+		car.AirJumpUsed = true
+		ball := Ball{Position: Vec{0, 12 - CarRadius - BallRadius - 0.1}}
+		cars := []Car{car}
+		cars[0].Velocity.Y = -5
+		for range TickRate / 4 {
+			step(&ball, cars, make([]Input, 1))
+		}
+		if got := !cars[0].AirJumpUsed; got != test.reset {
+			t.Errorf("%s on the ball: reset %v", test.name, got)
+		}
+	}
+}

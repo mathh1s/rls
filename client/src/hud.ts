@@ -4,7 +4,7 @@ import { teams } from './teams'
 const find = (id: string) => document.getElementById(id)!
 
 export function createHud(sim: Sim) {
-  const [left, right, clock, message, boost] = ['left', 'right', 'clock', 'message', 'boost'].map(find)
+  const [left, right, clock, message, boost, jump] = ['left', 'right', 'clock', 'message', 'boost', 'jump'].map(find)
   const shown = new Map<HTMLElement, string>()
 
   // Touching the DOM only on change keeps layout out of the frame.
@@ -26,12 +26,24 @@ export function createHud(sim: Sim) {
     }
   }
 
+  let resets = 0
+  function showFlipReset({ flipResets }: Snapshot['cars'][number]) {
+    if (flipResets > resets) {
+      jump.classList.remove('reset')
+      void jump.offsetWidth // restarts the animation
+      jump.classList.add('reset')
+    }
+    resets = flipResets
+  }
+
   return (state: Snapshot) => {
     const seconds = Math.ceil(state.ticksLeft / sim.tickRate)
     write(left, String(state.leftScore))
     write(right, String(state.rightScore))
     write(clock, state.overtime ? 'Overtime' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
     write(message, messageFor(state))
+    showFlipReset(state.cars[0])
+    jump.classList.toggle('used', !state.cars[0].airJump)
     boost.style.setProperty('--level', `${Math.round((state.cars[0].boost / sim.boostFull) * 100)}%`)
   }
 }

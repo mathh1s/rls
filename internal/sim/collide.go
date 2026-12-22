@@ -33,6 +33,8 @@ func hitBall(car *Car, ball *Ball) bool {
 	car.Position = car.Position.Sub(normal.Scale(depth * hitCarShift))
 	ball.Position = ball.Position.Add(normal.Scale(depth * (1 - hitCarShift)))
 
+	car.resetFlip(normal)
+
 	arm := nearest.Add(normal.Scale(CarRadius)).Sub(car.Position)
 	relative := car.velocityAt(arm).Sub(ball.Velocity)
 	closing := relative.Dot(normal)

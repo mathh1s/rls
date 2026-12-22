@@ -1,6 +1,6 @@
 export interface Input { x: number; y: number; jump: boolean; boost: boolean }
 
-export interface CarState { x: number; y: number; angle: number; facing: number; boost: number; boosting: boolean }
+export interface CarState { x: number; y: number; angle: number; facing: number; boost: number; boosting: boolean; airJump: boolean; flipResets: number }
 
 export const enum Phase { Kickoff, Playing, Celebrating, Finished }
 

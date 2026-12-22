@@ -35,6 +35,7 @@ type Car struct {
 	JumpTicksLeft int
 	FlipTicksLeft int
 	GroundedTicks int
+	FlipResets    int // counts up, so clients can show each one
 }
 
 func NewCar(position Vec, side Side) Car {

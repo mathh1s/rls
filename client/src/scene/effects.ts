@@ -16,6 +16,7 @@ export class Effects {
     this.shake *= Math.exp(-9 * seconds)
     if (this.last && seconds > 0) {
       this.showHits(state, this.last, seconds)
+      this.showFlipResets(state, this.last)
       if (state.phase === Phase.Celebrating && this.last.phase === Phase.Playing) this.celebrate(state)
     }
     this.showBoost(state)
@@ -34,6 +35,13 @@ export class Effects {
     this.shake = Math.max(this.shake, power * 0.35)
     this.particles.burst((touching.x + state.ball.x) / 2, (touching.y + state.ball.y) / 2, {
       count: Math.round(8 + power * 26), speed: 5 + power * 11, life: 0.45, size: 0.4, colors: ['#fff2cf', '#ffc46b'], gravity: 14,
+    })
+  }
+
+  private showFlipResets(state: Snapshot, last: Snapshot) {
+    state.cars.forEach((car, i) => {
+      if (car.flipResets <= last.cars[i].flipResets) return
+      this.particles.burst(car.x, car.y, { count: 40, speed: 9, life: 0.5, size: 0.5, colors: ['#8fe9ff', '#ffffff'], gravity: 0 })
     })
   }
 
