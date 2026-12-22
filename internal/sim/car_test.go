@@ -7,7 +7,10 @@ import (
 )
 
 func randomInput(random *rand.Rand) Input {
-	return Input{Move: direction(random.Float64() * 2 * math.Pi).Scale(float64(random.IntN(2)))}
+	return Input{
+		Move: direction(random.Float64() * 2 * math.Pi).Scale(float64(random.IntN(2))),
+		Jump: random.IntN(2) == 0,
+	}
 }
 
 func carInBounds(c Car) bool {
@@ -57,4 +60,33 @@ func TestHoldingTowardsWallClimbsIt(t *testing.T) {
 		}
 	}
 	t.Fatalf("car never climbed: %+v", car)
+}
+
+func TestHoldingJumpJumpsOnce(t *testing.T) {
+	car := NewCar(Vec{0, CarRadius}, Left)
+	car.Step(Input{})
+	jumps, wasGrounded := 0, car.Grounded()
+	for range 5 * TickRate {
+		car.Step(Input{Jump: true})
+		if wasGrounded && !car.Grounded() {
+			jumps++
+		}
+		wasGrounded = car.Grounded()
+	}
+	if jumps != 1 {
+		t.Fatalf("jumped %d times", jumps)
+	}
+}
+
+func TestNoseFollowsStickInAir(t *testing.T) {
+	for _, angle := range []float64{0.5, 2, -2, 3} {
+		car := NewCar(Vec{0, 10}, Left)
+		car.Velocity.Y = 8
+		for range TickRate {
+			car.Step(Input{Move: direction(angle)})
+		}
+		if off := math.Abs(math.Remainder(car.Angle-angle, 2*math.Pi)); off > 0.1 {
+			t.Errorf("stick at %.1f, nose ended %.2f rad off", angle, off)
+		}
+	}
 }

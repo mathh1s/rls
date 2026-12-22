@@ -14,7 +14,8 @@ const (
 func (c *Car) collideWithArena() {
 	var wheels, hull Vec
 	for _, s := range arena {
-		for _, along := range [3]float64{-0.5, 0, 0.5} {
+		// Middle first, or flat landings tip the car and bounce.
+		for _, along := range [3]float64{0, -0.5, 0.5} {
 			offset := c.Forward().Scale(along * CarSpineLength)
 			hit, ok := s.touch(c.Position.Add(offset), CarRadius+groundMargin)
 			if !ok {

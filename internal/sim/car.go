@@ -14,6 +14,7 @@ const (
 
 type Input struct {
 	Move Vec
+	Jump bool
 }
 
 type Car struct {
@@ -23,6 +24,8 @@ type Car struct {
 	Spin     float64
 	Facing   float64 // 1 or -1, which side of the nose the roof is on
 	Ground   Vec     // normal of the surface under the wheels, zero in the air
+
+	JumpHeld bool
 }
 
 func NewCar(position Vec, side Side) Car {
@@ -40,8 +43,15 @@ func (c Car) Grounded() bool { return c.Ground != Vec{} }
 
 func (c *Car) Step(input Input) {
 	c.Velocity.Y -= Gravity * tick
-	if c.Grounded() {
+	jumpPressed := input.Jump && !c.JumpHeld
+	c.JumpHeld = input.Jump
+	switch {
+	case c.Grounded() && jumpPressed:
+		c.jump()
+	case c.Grounded():
 		c.drive(input.Move)
+	default:
+		c.steerInAir(input.Move)
 	}
 	if speed := c.Velocity.Len(); speed > CarMaxSpeed {
 		c.Velocity = c.Velocity.Scale(CarMaxSpeed / speed)
