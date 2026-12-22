@@ -2,11 +2,14 @@ import { online, practice, type Game } from './game'
 import { createHud } from './hud'
 import { interpolate } from './interpolate'
 import { createMenu } from './menu'
+import { blockPageZoom } from './zoom'
 import { loadModels } from './scene/models'
 import { createView } from './scene/view'
 import { loadSim, Phase, type Snapshot } from './sim'
 
 const longestCatchUp = 250
+
+blockPageZoom()
 
 const [sim, models] = await Promise.all([loadSim(), loadModels()])
 const view = createView(document.querySelector<HTMLCanvasElement>('#game')!, sim, models)
