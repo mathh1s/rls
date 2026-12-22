@@ -1,0 +1,60 @@
+package sim
+
+import (
+	"math"
+	"math/rand/v2"
+	"testing"
+)
+
+func randomInput(random *rand.Rand) Input {
+	return Input{Move: direction(random.Float64() * 2 * math.Pi).Scale(float64(random.IntN(2)))}
+}
+
+func carInBounds(c Car) bool {
+	const slack = 0.1
+	for _, along := range [3]float64{-0.5, 0, 0.5} {
+		p := c.Position.Add(c.Forward().Scale(along * CarSpineLength))
+		limit := HalfWidth - CarRadius
+		if p.Y > GoalBottom && p.Y < GoalTop {
+			limit += GoalDepth
+		}
+		if !(math.Abs(p.X) < limit+slack && p.Y > CarRadius-slack && p.Y < Height-CarRadius+slack) {
+			return false
+		}
+	}
+	return true
+}
+
+func TestCarSurvivesRandomDriving(t *testing.T) {
+	random := rand.New(rand.NewPCG(3, 4))
+	for run := range 200 {
+		car := NewCar(Vec{random.Float64()*40 - 20, 2 + random.Float64()*15}, Left)
+		car.Angle = random.Float64() * 2 * math.Pi
+		for step := range 30 * TickRate / 20 {
+			input := randomInput(random)
+			for range 20 {
+				car.Step(input)
+				if !carInBounds(car) {
+					t.Fatalf("run %d left the arena at step %d: %+v", run, step, car)
+				}
+			}
+		}
+		for range 5 * TickRate {
+			car.Step(Input{})
+		}
+		if !car.Grounded() || car.Up().Y < 0 {
+			t.Fatalf("run %d never got back on its wheels: %+v", run, car)
+		}
+	}
+}
+
+func TestHoldingTowardsWallClimbsIt(t *testing.T) {
+	car := NewCar(Vec{0, CarRadius}, Left)
+	for range 4 * TickRate {
+		car.Step(Input{Move: Vec{1, 0}})
+		if car.Position.Y > GoalBottom && car.Velocity.Y > 5 {
+			return
+		}
+	}
+	t.Fatalf("car never climbed: %+v", car)
+}
