@@ -3,9 +3,9 @@ package sim
 import "math"
 
 const (
-	ballMass      = 0.3 // the car weighs 1
-	hitBounce     = 0.5
-	hitPunch      = 0.35
+	ballMass      = 0.45 // the car weighs 1
+	hitBounce     = 0.35
+	hitPunch      = 0.1
 	hitCarShift   = 0.2
 	carCarBounce  = 0.4
 	hitSpinFactor = 0.3

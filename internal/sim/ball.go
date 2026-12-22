@@ -11,11 +11,11 @@ const (
 
 	BallRadius = 1.5
 	// Must stay below BallRadius*TickRate, or the ball can tunnel through walls.
-	BallMaxSpeed = 45.0
+	BallMaxSpeed = 30.0
 
 	ballBounce      = 0.7
 	ballFriction    = 0.35
-	ballDrag        = 0.06
+	ballDrag        = 0.12
 	ballSettleSpeed = 0.8
 )
 

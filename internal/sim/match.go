@@ -14,7 +14,6 @@ const (
 	kickoffTicks     = 3 * TickRate
 	celebrationTicks = 5 * TickRate / 2
 
-	ballDropHeight = 6.0
 	kickoffFront   = 14.0
 	kickoffSpacing = 4.0
 )
@@ -39,7 +38,7 @@ func NewMatch(carsPerSide int) *Match {
 
 func (m *Match) startKickoff() {
 	m.Phase, m.PhaseTicks = Kickoff, kickoffTicks
-	m.Ball = Ball{Position: Vec{0, ballDropHeight}}
+	m.Ball = Ball{Position: Vec{0, BallRadius}}
 	perSide := len(m.Cars) / 2
 	for i := range m.Cars {
 		side := Left

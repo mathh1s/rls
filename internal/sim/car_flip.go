@@ -5,8 +5,8 @@ import "math"
 const (
 	flipTicks      = 36
 	flipSpin       = 2 * math.Pi * TickRate / flipTicks
-	flipSpeed      = 10.0
-	doubleJumpGain = 8.5
+	flipSpeed      = 8.0
+	doubleJumpGain = 6.5
 )
 
 // airJump is the one extra move per flight: a flip with the stick held, a hop without.

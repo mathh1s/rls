@@ -3,7 +3,7 @@ package sim
 import "math"
 
 const (
-	jumpSpeed = 10.5
+	jumpSpeed = 7.5
 
 	airTurnSpeed        = 7.5
 	airTurnAcceleration = 60.0
